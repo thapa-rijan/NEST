@@ -50,8 +50,16 @@ export class UserService {
 
   // Update user (PATCH request)
   async update(id: number, updateUserDto: UpdateUserDto) {
+    // Ensure id is a number
+    const userId = Number(id);
+
+    // Check if the userId is valid
+    if (isNaN(userId)) {
+      throw new HttpException('Invalid user ID', HttpStatus.BAD_REQUEST);
+    }
+
     const user = await this.prisma.user.findUnique({
-      where: { id },
+      where: { id: userId },
     });
 
     if (!user) {
@@ -63,9 +71,9 @@ export class UserService {
       const existingUserWithEmail = await this.prisma.user.findUnique({
         where: { email: updateUserDto.email },
       });
-      if (existingUserWithEmail && existingUserWithEmail.id !== id) {
+      if (existingUserWithEmail && existingUserWithEmail.id !== userId) {
         throw new HttpException(
-          'Email is already in used by another user',
+          'Email is already in use by another user',
           HttpStatus.BAD_REQUEST,
         );
       }
@@ -78,7 +86,7 @@ export class UserService {
 
     // Perform the update
     return this.prisma.user.update({
-      where: { id },
+      where: { id: userId },
       data: updateUserDto,
     });
   }

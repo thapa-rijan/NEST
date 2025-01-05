@@ -1,4 +1,13 @@
-import { Controller, Get, Post, Body, Param, Patch } from '@nestjs/common';
+// user.controller.ts
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
 import { ParseIntPipe } from '@nestjs/common/pipes';
 import { UserService } from './user.service';
 
@@ -8,9 +17,11 @@ import {
   ApiResponse,
   ApiParam,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/creaate-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
 
 @ApiTags('users')
 @Controller('api')
@@ -18,6 +29,8 @@ export class UserController {
   constructor(private userService: UserService) {}
 
   @Post('user')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Create a new user' })
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'User created successfully' })
@@ -27,6 +40,8 @@ export class UserController {
   }
 
   @Get('user')
+  @UseGuards(JwtAuthGuard) // Protect the route with the JwtAuthGuard
+  @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Get all users' })
   @ApiResponse({ status: 200, description: 'List of users' })
   async findAll() {
@@ -34,6 +49,7 @@ export class UserController {
   }
 
   @Get('user/:id')
+  @UseGuards(JwtAuthGuard) // Protect the route with the JwtAuthGuard
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: Number, description: 'User ID' })
   @ApiResponse({ status: 200, description: 'User found' })
@@ -41,7 +57,9 @@ export class UserController {
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
+
   @Patch(':id')
+  @UseGuards(JwtAuthGuard) // Protect the route with the JwtAuthGuard
   async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }
