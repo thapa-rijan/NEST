@@ -1,4 +1,3 @@
-// user.controller.ts
 import {
   Controller,
   Get,
@@ -7,6 +6,7 @@ import {
   Param,
   Patch,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { ParseIntPipe } from '@nestjs/common/pipes';
 import { UserService } from './user.service';
@@ -18,6 +18,7 @@ import {
   ApiParam,
   ApiBody,
   ApiBearerAuth,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { CreateUserDto } from './dto/creaate-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -40,16 +41,22 @@ export class UserController {
   }
 
   @Get('user')
-  @UseGuards(JwtAuthGuard) // Protect the route with the JwtAuthGuard
+  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Get all users' })
+  @ApiQuery({
+    name: 'name',
+    required: false,
+    type: String,
+    description: 'Filter users by name (case insensitive)',
+  })
   @ApiResponse({ status: 200, description: 'List of users' })
-  async findAll() {
-    return this.userService.findAll();
+  async findAll(@Query('name') name: string) {
+    return this.userService.findAll(name);
   }
 
   @Get('user/:id')
-  @UseGuards(JwtAuthGuard) // Protect the route with the JwtAuthGuard
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: Number, description: 'User ID' })
   @ApiResponse({ status: 200, description: 'User found' })
@@ -59,7 +66,7 @@ export class UserController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard) // Protect the route with the JwtAuthGuard
+  @UseGuards(JwtAuthGuard)
   async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }

@@ -34,9 +34,17 @@ export class UserService {
     });
   }
 
-  // Find all users
-  async findAll() {
-    return this.prisma.user.findMany();
+  async findAll(name?: string) {
+    const searchOptions: any = {};
+    if (name) {
+      searchOptions.name = {
+        contains: name,
+        mode: 'insensitive',
+      };
+    }
+    return this.prisma.user.findMany({
+      where: searchOptions,
+    });
   }
 
   // Find a single user by ID
@@ -50,10 +58,8 @@ export class UserService {
 
   // Update user (PATCH request)
   async update(id: number, updateUserDto: UpdateUserDto) {
-    // Ensure id is a number
     const userId = Number(id);
 
-    // Check if the userId is valid
     if (isNaN(userId)) {
       throw new HttpException('Invalid user ID', HttpStatus.BAD_REQUEST);
     }
@@ -78,13 +84,10 @@ export class UserService {
         );
       }
     }
-
-    // Hash the new password if provided
     if (updateUserDto.password) {
       updateUserDto.password = await bcrypt.hash(updateUserDto.password, 10);
     }
 
-    // Perform the update
     return this.prisma.user.update({
       where: { id: userId },
       data: updateUserDto,
