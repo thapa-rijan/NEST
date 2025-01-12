@@ -55,6 +55,14 @@ export class UserController {
     return this.userService.findAll(name);
   }
 
+
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
+    return this.userService.update(id, updateUserDto);
+  }
+}
   @Get('user/:id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get a user by ID' })
@@ -64,10 +72,3 @@ export class UserController {
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
-
-  @Patch(':id')
-  @UseGuards(JwtAuthGuard)
-  async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(id, updateUserDto);
-  }
-}
