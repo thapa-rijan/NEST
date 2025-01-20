@@ -4,28 +4,18 @@ import {
   Get,
   Param,
   Post,
-  UseGuards,
   NotFoundException,
   ParseIntPipe,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
-import {
-  ApiBearerAuth,
-  ApiBody,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-} from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { CreateProductDto } from './dto/create-product.dto';
-import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
 
 @Controller('product')
 export class ProductController {
   constructor(private productService: ProductService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Create a new product' })
   @ApiBody({ type: CreateProductDto })
   @ApiResponse({ status: 201, description: 'Product created successfully' })
@@ -35,8 +25,6 @@ export class ProductController {
   }
 
   @Get()
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Get all products' })
   @ApiResponse({ status: 200, description: 'List of products' })
   async findAll() {
@@ -47,8 +35,6 @@ export class ProductController {
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
-  @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Get a product by ID' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'Product found' })
