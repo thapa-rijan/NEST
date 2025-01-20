@@ -38,17 +38,17 @@ export class CreateUserDto {
     example: 'false',
   })
   @IsNotEmpty()
-  is_Admin: boolean;
+  isAdmin: boolean;
 
   @ApiProperty({
     example: 'false',
   })
   @IsNotEmpty()
-  is_Leader: boolean;
+  isLeader: boolean;
 
   @ApiProperty({
     example: 'false',
   })
   @IsNotEmpty()
-  is_CoLeader: boolean;
+  isCoLeader: boolean;
 }
