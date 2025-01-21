@@ -6,19 +6,22 @@ import { PrismaService } from 'prisma/prisma.service';
 export class ProductService {
   constructor(private prisma: PrismaService) {}
 
-  // Method to create a new product
-  async create(createProductDto: CreateProductDto) {
+  async create(createProductDto: CreateProductDto, filePath: string) {
     return this.prisma.product.create({
-      data: createProductDto,
+      data: {
+        name: createProductDto.name,
+        price: Number(createProductDto.price),
+        description: createProductDto.description,
+        quantity: Number(createProductDto.quantity),
+        image: filePath, // Store the file path in the database
+      },
     });
   }
 
-  // Method to fetch all products
   async findAll() {
     return this.prisma.product.findMany();
   }
 
-  // Method to fetch a product by ID
   async findById(id: number) {
     const product = await this.prisma.product.findUnique({
       where: { id },
