@@ -1,55 +1,75 @@
 import {
-  Body,
   Controller,
+  Post,
   Get,
   Param,
-  Post,
-  NotFoundException,
-  ParseIntPipe,
+  Body,
+  BadRequestException,
+  UseInterceptors,
+  UploadedFile,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductService } from './product.service';
-import { ApiBody, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { CreateProductDto } from './dto/create-product.dto';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiConsumes,
+} from '@nestjs/swagger';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 
 @Controller('product')
 export class ProductController {
-  constructor(private productService: ProductService) {}
+  constructor(
+    private productService: ProductService,
+    private cloudinaryService: CloudinaryService,
+  ) {}
 
   @Post()
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+      fileFilter: (req, file, callback) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return callback(new BadRequestException('Invalid file type'), false);
+        }
+        callback(null, true);
+      },
+    }),
+  )
   @ApiOperation({ summary: 'Create a new product' })
+  @ApiConsumes('multipart/form-data')
   @ApiBody({ type: CreateProductDto })
   @ApiResponse({ status: 201, description: 'Product created successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request' })
-  async create(@Body() createProductDto: CreateProductDto) {
-    return this.productService.create(createProductDto);
+  async create(
+    @Body() createProductDto: CreateProductDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('File not uploaded');
+    }
+
+    // Upload to Cloudinary and get the image URL
+    const fileUrl = await this.cloudinaryService.uploadFile(file);
+
+    // Save product to the database
+    return this.productService.create(createProductDto, fileUrl);
   }
 
   @Get()
   @ApiOperation({ summary: 'Get all products' })
   @ApiResponse({ status: 200, description: 'List of products' })
   async findAll() {
-    const products = await this.productService.findAll();
-    return {
-      data: products,
-    };
+    return { data: await this.productService.findAll() };
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a product by ID' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'Product found' })
-  @ApiResponse({ status: 404, description: 'Product not found' })
-  async findById(@Param('id', ParseIntPipe) id: number) {
-    try {
-      const product = await this.productService.findById(id);
-      return {
-        data: product,
-      };
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
-    }
+  async findById(@Param('id') id: number) {
+    return { data: await this.productService.findById(id) };
   }
 }
