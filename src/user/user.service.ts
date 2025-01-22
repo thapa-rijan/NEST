@@ -34,6 +34,7 @@ export class UserService {
     });
   }
 
+  // Find all users
   async findAll(name?: string) {
     const searchOptions: any = {};
     if (name) {
@@ -42,14 +43,29 @@ export class UserService {
         mode: 'insensitive',
       };
     }
+    // Exclude password field from returned data
     return this.prisma.user.findMany({
       where: searchOptions,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isAdmin: true,
+      },
     });
   }
 
   // Find a single user by ID
   async findOne(id: number) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isAdmin: true,
+      },
+    });
     if (!user) {
       throw new NotFoundException(`User with id ${id} not found`);
     }
