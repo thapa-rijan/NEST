@@ -1,0 +1,63 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
+import { CartItemService } from './cart-item.service';
+import { CartItem } from '@prisma/client';
+import {
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+  ApiBody,
+} from '@nestjs/swagger';
+import { CreateCartItemDto } from './dto/add-item.dto';
+
+@ApiTags('Cart Items')
+@Controller('cart-item')
+export class CartItemController {
+  constructor(private readonly cartService: CartItemService) {}
+
+  @Post('/:userId/add')
+  @ApiOperation({ summary: 'Add a product to the cart' })
+  @ApiParam({
+    name: 'userId',
+    type: 'number',
+    description: 'The ID of the user',
+  })
+  @ApiBody({
+    description: 'Product and quantity to add to the cart',
+    type: CreateCartItemDto,
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'The product has been added to the cart successfully',
+  })
+  async addToCart(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Body() createCartItemDto: CreateCartItemDto,
+  ): Promise<CartItem> {
+    return this.cartService.addToCart(userId, createCartItemDto.productId);
+  }
+
+  @Get('/:userId')
+  @ApiOperation({ summary: 'Get all cart items for a user' })
+  @ApiParam({
+    name: 'userId',
+    type: 'number',
+    description: 'The ID of the user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'The list of cart items',
+  })
+  async getCartItems(
+    @Param('userId', ParseIntPipe) userId: number,
+  ): Promise<CartItem[]> {
+    return this.cartService.getCartItems(userId);
+  }
+}
