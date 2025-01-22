@@ -6,6 +6,9 @@ import { PrismaModule } from 'prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { ProductModule } from './product/product.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
+import { CartItemService } from './cart-item/cart-item.service';
+import { CartItemController } from './cart-item/cart-item.controller';
+import { CartItemModule } from './cart-item/cart-item.module';
 
 @Module({
   imports: [
@@ -14,9 +17,9 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
     AuthModule, // Authentication-related module
     PrismaModule, // Database access module (Prisma)
     ProductModule, // Module for handling products
-    CloudinaryModule, // Cloudinary module for image uploads
+    CloudinaryModule, CartItemModule, // Cloudinary module for image uploads
   ],
-  controllers: [], // No need to define controllers here since they're already in their respective modules
-  providers: [], // No need to define services here either (they’re handled by their respective modules)
+  controllers: [CartItemController], // No need to define controllers here since they're already in their respective modules
+  providers: [CartItemService], // No need to define services here either (they’re handled by their respective modules)
 })
 export class AppModule {}
