@@ -8,6 +8,7 @@ import {
   UseInterceptors,
   UploadedFile,
   ParseIntPipe,
+  Delete,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductService } from './product.service';
@@ -72,5 +73,13 @@ export class ProductController {
   @ApiResponse({ status: 200, description: 'Product found' })
   async findById(@Param('id', ParseIntPipe) id: number) {
     return { data: await this.productService.findById(id) };
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Delete Product' })
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Product deleted successfully!' })
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    return await this.productService.delete(id);
   }
 }
