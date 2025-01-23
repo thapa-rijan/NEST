@@ -31,4 +31,28 @@ export class ProductService {
     }
     return product;
   }
+
+  async delete(id: number) {
+    const cartItems = await this.prisma.cartItem.findMany({
+      where: {
+        productId: id,
+      },
+    });
+
+    await Promise.all(
+      cartItems.map((cartItem) =>
+        this.prisma.cartItem.delete({
+          where: {
+            id: cartItem.id,
+          },
+        }),
+      ),
+    );
+
+    return this.prisma.product.delete({
+      where: {
+        id,
+      },
+    });
+  }
 }
