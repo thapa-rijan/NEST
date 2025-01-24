@@ -5,10 +5,11 @@ import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from 'prisma/prisma.module';
+import { AdminGuard } from './role.guard';
 
 @Module({
   imports: [JwtModule.register({ secret: 'your-secret-key' }), PrismaModule],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, AdminGuard],
   controllers: [AuthController],
 })
 export class AuthModule {}
