@@ -27,12 +27,11 @@ export class CreateUserDto {
   })
   @IsNotEmpty()
   phoneNumber: string;
-
   @ApiProperty({
-    example: '1',
+    example: 'false',
   })
   @IsNotEmpty()
-  ward: number;
+  isSuperAdmin: boolean;
 
   @ApiProperty({
     example: 'false',
@@ -40,9 +39,6 @@ export class CreateUserDto {
   @IsNotEmpty()
   isAdmin: boolean;
 
-  @ApiProperty({
-    example: 'false',
-  })
   @IsNotEmpty()
   isLeader: boolean;
 
@@ -50,5 +46,5 @@ export class CreateUserDto {
     example: 'false',
   })
   @IsNotEmpty()
-  isCoLeader: boolean;
+  user: boolean;
 }

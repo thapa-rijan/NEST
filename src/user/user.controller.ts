@@ -31,7 +31,6 @@ export class UserController {
   constructor(private userService: UserService) {}
 
   @Post('user')
-  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can create users
   @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Create a new user' })
   @ApiBody({ type: CreateUserDto })
