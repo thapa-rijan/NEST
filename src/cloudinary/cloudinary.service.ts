@@ -5,9 +5,9 @@ import { v2 as cloudinary } from 'cloudinary';
 export class CloudinaryService {
   constructor() {
     cloudinary.config({
-      cloud_name: 'diu1yhzoh',
-      api_key: '648831968678516',
-      api_secret: 'Pg8AkavBY_a5v31aCS-X0SJZYxc',
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
     });
   }
 
@@ -18,9 +18,9 @@ export class CloudinaryService {
           if (error) {
             return reject(error);
           }
-          resolve(result.secure_url); // Return the URL of the uploaded file
+          resolve(result.secure_url);
         })
-        .end(file.buffer); // Pass the file buffer to the stream
+        .end(file.buffer);
     });
   }
 }
