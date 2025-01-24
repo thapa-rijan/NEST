@@ -57,7 +57,8 @@ export class CartItemController {
   })
   async getCartItems(
     @Param('userId', ParseIntPipe) userId: number,
-  ): Promise<CartItem[]> {
-    return this.cartService.getCartItems(userId);
+  ): Promise<{ cartItems: CartItem[] }> {
+    const cartItems = await this.cartService.getCartItems(userId);
+    return { cartItems };
   }
 }
