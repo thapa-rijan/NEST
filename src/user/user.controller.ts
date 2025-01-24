@@ -9,7 +9,6 @@ import {
   Query,
 } from '@nestjs/common';
 import { ParseIntPipe } from '@nestjs/common/pipes';
-import { UserService } from './user.service';
 
 import {
   ApiTags,
@@ -20,9 +19,11 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
+import { UserService } from './user.service';
+import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
+import { AdminGuard } from 'src/auth/role.guard';
 import { CreateUserDto } from './dto/creaate-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
 
 @ApiTags('users')
 @Controller('api')
@@ -30,7 +31,7 @@ export class UserController {
   constructor(private userService: UserService) {}
 
   @Post('user')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can create users
   @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Create a new user' })
   @ApiBody({ type: CreateUserDto })
@@ -41,7 +42,7 @@ export class UserController {
   }
 
   @Get('user')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can get users
   @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Get all users' })
   @ApiQuery({
@@ -56,7 +57,7 @@ export class UserController {
   }
 
   @Get('user/:id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can get a user by ID
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: Number, description: 'User ID' })
   @ApiResponse({ status: 200, description: 'User found' })
@@ -64,8 +65,9 @@ export class UserController {
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
   }
+
   @Patch(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can update users
   async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
   }
