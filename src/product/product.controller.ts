@@ -60,24 +60,17 @@ export class ProductController {
     return this.productService.create(createProductDto, fileUrl);
   }
 
+  @Get()
+  @ApiOperation({ summary: 'Get all products' })
+  @ApiResponse({ status: 200, description: 'List of products' })
+  async findAll() {
+    return { data: await this.productService.findAll() };
+  }
   @Get(':id')
   @ApiOperation({ summary: 'Get a product by ID' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'Product found' })
   async findById(@Param('id', ParseIntPipe) id: number) {
     return { data: await this.productService.findById(id) };
-  }
-  @Delete(':id')
-  @ApiOperation({ summary: 'Delete Product' })
-  @ApiParam({ name: 'id', type: 'number' })
-  @ApiResponse({ status: 200, description: 'Product deleted successfully!' })
-  async delete(@Param('id', ParseIntPipe) id: number) {
-    return await this.productService.delete(id);
-  }
-  @Get()
-  @ApiOperation({ summary: 'Get all products' })
-  @ApiResponse({ status: 200, description: 'List of products' })
-  async findAll() {
-    return { data: await this.productService.findAll() };
   }
 }
