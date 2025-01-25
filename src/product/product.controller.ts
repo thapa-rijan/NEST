@@ -67,18 +67,17 @@ export class ProductController {
   async findById(@Param('id', ParseIntPipe) id: number) {
     return { data: await this.productService.findById(id) };
   }
-  @Get()
-  @ApiOperation({ summary: 'Get all products' })
-  @ApiResponse({ status: 200, description: 'List of products' })
-  async findAll() {
-    return { data: await this.productService.findAll() };
-  }
-
   @Delete(':id')
   @ApiOperation({ summary: 'Delete Product' })
   @ApiParam({ name: 'id', type: 'number' })
   @ApiResponse({ status: 200, description: 'Product deleted successfully!' })
   async delete(@Param('id', ParseIntPipe) id: number) {
     return await this.productService.delete(id);
+  }
+  @Get()
+  @ApiOperation({ summary: 'Get all products' })
+  @ApiResponse({ status: 200, description: 'List of products' })
+  async findAll() {
+    return { data: await this.productService.findAll() };
   }
 }
