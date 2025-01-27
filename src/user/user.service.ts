@@ -109,4 +109,23 @@ export class UserService {
       data: updateUserDto,
     });
   }
+  // Delete user
+
+  async delete(id: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+    });
+
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+
+    await this.prisma.cartItem.deleteMany({
+      where: { userId: id },
+    });
+
+    return this.prisma.user.delete({
+      where: { id },
+    });
+  }
 }
