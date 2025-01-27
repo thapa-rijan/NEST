@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CartItem } from '@prisma/client';
 import { PrismaService } from 'prisma/prisma.service';
 
@@ -38,11 +38,29 @@ export class CartItemService {
     }
   }
 
+  //get cart item
   async getCartItems(userId: number): Promise<CartItem[]> {
     return this.prisma.cartItem.findMany({
       where: { userId },
       include: {
         product: true,
+      },
+    });
+  }
+
+  //delte cart item
+  async deleteCartItem(id: number) {
+    const product = await this.prisma.cartItem.findUnique({
+      where: {
+        id,
+      },
+    });
+    if (!product) {
+      throw new NotFoundException(`Cart with Id ${id} is not found`);
+    }
+    return this.prisma.cartItem.delete({
+      where: {
+        id,
       },
     });
   }
