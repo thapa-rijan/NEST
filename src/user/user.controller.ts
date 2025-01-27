@@ -7,6 +7,7 @@ import {
   Patch,
   UseGuards,
   Query,
+  Delete,
 } from '@nestjs/common';
 import { ParseIntPipe } from '@nestjs/common/pipes';
 
@@ -26,12 +27,12 @@ import { CreateUserDto } from './dto/creaate-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
 @ApiTags('users')
+@ApiBearerAuth('Authorization')
 @Controller('api')
 export class UserController {
   constructor(private userService: UserService) {}
 
   @Post('user')
-  @ApiBearerAuth('Authorization')
   @ApiOperation({ summary: 'Create a new user' })
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'User created successfully' })
@@ -41,8 +42,7 @@ export class UserController {
   }
 
   @Get('user')
-  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can get users
-  @ApiBearerAuth('Authorization')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiOperation({ summary: 'Get all users' })
   @ApiQuery({
     name: 'name',
@@ -56,7 +56,7 @@ export class UserController {
   }
 
   @Get('user/:id')
-  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can get a user by ID
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get a user by ID' })
   @ApiParam({ name: 'id', type: Number, description: 'User ID' })
   @ApiResponse({ status: 200, description: 'User found' })
@@ -65,9 +65,16 @@ export class UserController {
     return this.userService.findOne(id);
   }
 
-  @Patch(':id')
-  @UseGuards(JwtAuthGuard, AdminGuard) // Ensure only admins can update users
+  @Patch('user:id')
+  @UseGuards(JwtAuthGuard, AdminGuard)
   async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
     return this.userService.update(id, updateUserDto);
+  }
+
+  //delete user
+  @Delete('user:id')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  async delete(@Param('id', ParseIntPipe) id: number) {
+    return await this.userService.delete(id);
   }
 }
