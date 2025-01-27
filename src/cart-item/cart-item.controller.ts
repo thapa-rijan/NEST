@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
   Post,
+  Req,
 } from '@nestjs/common';
 import { CartItemService } from './cart-item.service';
 import { CartItem } from '@prisma/client';
@@ -60,5 +62,21 @@ export class CartItemController {
   ): Promise<{ cartItems: CartItem[] }> {
     const cartItems = await this.cartService.getCartItems(userId);
     return { cartItems };
+  }
+  //delete cart item
+  @Delete('/:userId/:id')
+  @ApiParam({
+    name: 'userId',
+    type: 'number',
+    description: 'The ID of the user',
+  })
+  @ApiOperation({ summary: 'Delete cart Item' })
+  @ApiResponse({
+    status: 200,
+    description: 'Cart item delete successfully',
+  })
+  async deleteCartItem(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    console.log(req);
+    return await this.cartService.deleteCartItem(id);
   }
 }
