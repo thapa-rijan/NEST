@@ -64,6 +64,8 @@ export class UserService {
         name: true,
         email: true,
         isAdmin: true,
+        isSuperAdmin: true,
+        user: true,
       },
     });
     if (!user) {
@@ -126,6 +128,14 @@ export class UserService {
 
     return this.prisma.user.delete({
       where: { id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isAdmin: true,
+        isSuperAdmin: true,
+        user: true,
+      },
     });
   }
 }
