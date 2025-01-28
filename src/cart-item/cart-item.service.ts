@@ -64,12 +64,12 @@ export class CartItemService {
       },
     });
   }
+
   // Increment cart item quantity
   async incrementCartItem(id: number, quantity: number = 1): Promise<CartItem> {
     const cartItem = await this.prisma.cartItem.findUnique({
       where: { id },
     });
-    console.log({ cartItem });
     if (!cartItem) {
       throw new NotFoundException(`Cart item with Id ${id} is not found`);
     }
@@ -77,7 +77,9 @@ export class CartItemService {
     return this.prisma.cartItem.update({
       where: { id },
       data: {
-        quantity,
+        quantity: {
+          increment: quantity,
+        },
       },
     });
   }
@@ -96,7 +98,10 @@ export class CartItemService {
 
     const newQuantity = cartItem.quantity - 1;
     console.log({ newQuantity });
-
+    if (newQuantity <= 0) {
+      await this.deleteCartItem(id);
+      return cartItem;
+    }
     return this.prisma.cartItem.update({
       where: { id },
       data: {
