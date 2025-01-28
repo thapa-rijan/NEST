@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Req,
 } from '@nestjs/common';
@@ -78,5 +79,25 @@ export class CartItemController {
   async deleteCartItem(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
     console.log(req);
     return await this.cartService.deleteCartItem(id);
+  }
+
+  //increment cart item
+  @Patch('increment/:id')
+  @ApiOperation({ summary: 'Increment Cart Item' })
+  @ApiParam({ name: 'id', description: 'ID of the cart item to increment' })
+  async incrementCartItem(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CartItem> {
+    return this.cartService.incrementCartItem(id);
+  }
+
+  //decremnet cart item
+  @Patch('decrement/:id')
+  @ApiOperation({ summary: 'Decremnet Cart Item' })
+  @ApiParam({ name: 'id', description: 'ID of the cart item to decrement' })
+  async decrementCartItem(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CartItem> {
+    return this.cartService.decremnetCartItem(id);
   }
 }
