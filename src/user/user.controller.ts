@@ -8,6 +8,8 @@ import {
   UseGuards,
   Query,
   Delete,
+  Request,
+  NotFoundException,
 } from '@nestjs/common';
 import { ParseIntPipe } from '@nestjs/common/pipes';
 
@@ -63,6 +65,19 @@ export class UserController {
   @ApiResponse({ status: 404, description: 'User not found' })
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return this.userService.findOne(id);
+  }
+
+  //get current user
+  @Get('currentUser')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Get current user' })
+  async getCurrentUser(@Request() req: any) {
+    console.log('Request User:', req.user); // Log the entire user object
+    const userId = req.user?.userId;
+    if (!userId) {
+      throw new NotFoundException('User ID not found');
+    }
+    return this.userService.getCurrentUser(userId);
   }
 
   @Patch('user:id')
