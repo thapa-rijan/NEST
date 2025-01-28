@@ -38,16 +38,17 @@ export class CartItemService {
     }
   }
 
-  //get cart item
   async getCartItems(userId: number): Promise<CartItem[]> {
     return this.prisma.cartItem.findMany({
       where: { userId },
       include: {
         product: true,
       },
+      orderBy: {
+        id: 'asc',
+      },
     });
   }
-
   //delte cart item
   async deleteCartItem(id: number) {
     const product = await this.prisma.cartItem.findUnique({
