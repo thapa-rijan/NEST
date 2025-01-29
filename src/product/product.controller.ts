@@ -9,6 +9,7 @@ import {
   UploadedFile,
   ParseIntPipe,
   Delete,
+  Patch,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductService } from './product.service';
@@ -21,6 +22,7 @@ import {
   ApiConsumes,
 } from '@nestjs/swagger';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { UpdateProductDto } from './dto/update-product.dto';
 
 @Controller('product')
 export class ProductController {
@@ -75,6 +77,31 @@ export class ProductController {
     return { data: await this.productService.findById(id) };
   }
 
+  //update product
+  @Patch(':id')
+  @ApiParam({ name: 'id', type: 'number' })
+  @ApiResponse({ status: 200, description: 'Product updated successfully!' })
+  async updateProduct(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProductDto: UpdateProductDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    let fileUrl = null;
+
+    if (file) {
+      fileUrl = await this.cloudinaryService.uploadFile(file);
+    }
+
+    return {
+      data: await this.productService.updateProduct(
+        id,
+        updateProductDto,
+        fileUrl,
+      ),
+    };
+  }
+
+  //delete prodcut
   @Delete(':id')
   @ApiOperation({ summary: 'Delete Product' })
   @ApiParam({ name: 'id', type: 'number' })
