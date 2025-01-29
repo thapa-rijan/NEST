@@ -34,15 +34,7 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export class UserController {
   constructor(private userService: UserService) {}
 
-  @Post('user')
-  @ApiOperation({ summary: 'Create a new user' })
-  @ApiBody({ type: CreateUserDto })
-  @ApiResponse({ status: 201, description: 'User created successfully' })
-  @ApiResponse({ status: 400, description: 'Bad request' })
-  async create(@Body() createUserDto: CreateUserDto) {
-    return this.userService.create(createUserDto);
-  }
-
+  //grt all user
   @Get('user')
   @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiOperation({ summary: 'Get all users' })
@@ -57,6 +49,7 @@ export class UserController {
     return this.userService.findAll(name);
   }
 
+  //get user by id
   @Get('user/:id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get a user by ID' })
@@ -80,6 +73,17 @@ export class UserController {
     return this.userService.getCurrentUser(userId);
   }
 
+  //create user
+  @Post('user')
+  @ApiOperation({ summary: 'Create a new user' })
+  @ApiBody({ type: CreateUserDto })
+  @ApiResponse({ status: 201, description: 'User created successfully' })
+  @ApiResponse({ status: 400, description: 'Bad request' })
+  async create(@Body() createUserDto: CreateUserDto) {
+    return this.userService.create(createUserDto);
+  }
+
+  //update user
   @Patch('user:id')
   @UseGuards(JwtAuthGuard, AdminGuard)
   async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
