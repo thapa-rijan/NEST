@@ -19,8 +19,20 @@ export class ProductService {
     });
   }
 
-  async findAll() {
-    return this.prisma.product.findMany();
+  async findAll(name?: string) {
+    const searchOptions: any = {};
+    if (name) {
+      searchOptions.name = {
+        contains: name,
+        mode: 'insensitive',
+      };
+    }
+    return this.prisma.product.findMany({
+      where: searchOptions,
+      orderBy: {
+        id: 'asc',
+      },
+    });
   }
 
   async findById(id: number) {

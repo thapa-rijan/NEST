@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   Delete,
   Patch,
+  Query,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductService } from './product.service';
@@ -20,6 +21,7 @@ import {
   ApiResponse,
   ApiParam,
   ApiConsumes,
+  ApiQuery,
 } from '@nestjs/swagger';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -64,9 +66,15 @@ export class ProductController {
 
   @Get()
   @ApiOperation({ summary: 'Get all products' })
+  @ApiQuery({
+    name: 'name',
+    required: false,
+    type: String,
+    description: 'Filter by product name',
+  })
   @ApiResponse({ status: 200, description: 'List of products' })
-  async findAll() {
-    return { data: await this.productService.findAll() };
+  async findAll(@Query('name') name: string) {
+    return { data: await this.productService.findAll(name) };
   }
 
   @Get(':id')
