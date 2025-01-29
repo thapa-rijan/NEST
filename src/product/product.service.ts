@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto';
 import { PrismaService } from 'prisma/prisma.service';
+import { UpdateProductDto } from './dto/update-product.dto';
 
 @Injectable()
 export class ProductService {
@@ -13,7 +14,7 @@ export class ProductService {
         price: Number(createProductDto.price),
         description: createProductDto.description,
         quantity: Number(createProductDto.quantity),
-        image: filePath, // Store the file path in the database
+        image: filePath,
       },
     });
   }
@@ -32,6 +33,29 @@ export class ProductService {
     return product;
   }
 
+  //upddate product
+  async updateProduct(
+    id: number,
+    updateProductDto: UpdateProductDto,
+    filePath: string,
+  ) {
+    const { name, price, description, quantity } = updateProductDto;
+    const existingProduct = await this.prisma.product.findUnique({
+      where: { id },
+    });
+    return this.prisma.product.update({
+      where: { id },
+      data: {
+        name: name || existingProduct?.name,
+        price: price ? Number(price) : existingProduct?.price,
+        description: description || existingProduct?.description,
+        quantity: quantity ? Number(quantity) : existingProduct?.quantity,
+        image: filePath || existingProduct?.image,
+      },
+    });
+  }
+
+  //delete product
   async delete(id: number) {
     const cartItems = await this.prisma.cartItem.findMany({
       where: {
