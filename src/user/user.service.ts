@@ -74,6 +74,29 @@ export class UserService {
     return user;
   }
 
+  //get current user
+  async getCurrentUser(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        isAdmin: true,
+        isSuperAdmin: true,
+        user: true,
+      },
+    });
+    if (!user) {
+      throw new NotFoundException(`User with id ${userId} not found`);
+    }
+    return {
+      data: {
+        user,
+      },
+    };
+  }
+
   // Update user (PATCH request)
   async update(id: number, updateUserDto: UpdateUserDto) {
     const userId = Number(id);
