@@ -25,6 +25,25 @@ import { CreateCartItemDto } from './dto/add-item.dto';
 export class CartItemController {
   constructor(private readonly cartService: CartItemService) {}
 
+  @Get('/:userId')
+  @ApiOperation({ summary: 'Get all cart items for a user' })
+  @ApiParam({
+    name: 'userId',
+    type: 'number',
+    description: 'The ID of the user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'The list of cart items',
+  })
+  async getCartItems(
+    @Param('userId', ParseIntPipe) userId: number,
+  ): Promise<{ cartItems: CartItem[] }> {
+    const cartItems = await this.cartService.getCartItems(userId);
+    return { cartItems };
+  }
+
+  //add to cart
   @Post('/:userId/add')
   @ApiOperation({ summary: 'Add a product to the cart' })
   @ApiParam({
@@ -47,40 +66,6 @@ export class CartItemController {
     return this.cartService.addToCart(userId, createCartItemDto.productId);
   }
 
-  @Get('/:userId')
-  @ApiOperation({ summary: 'Get all cart items for a user' })
-  @ApiParam({
-    name: 'userId',
-    type: 'number',
-    description: 'The ID of the user',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'The list of cart items',
-  })
-  async getCartItems(
-    @Param('userId', ParseIntPipe) userId: number,
-  ): Promise<{ cartItems: CartItem[] }> {
-    const cartItems = await this.cartService.getCartItems(userId);
-    return { cartItems };
-  }
-  //delete cart item
-  @Delete('/:userId/:id')
-  @ApiParam({
-    name: 'userId',
-    type: 'number',
-    description: 'The ID of the user',
-  })
-  @ApiOperation({ summary: 'Delete cart Item' })
-  @ApiResponse({
-    status: 200,
-    description: 'Cart item delete successfully',
-  })
-  async deleteCartItem(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
-    console.log(req);
-    return await this.cartService.deleteCartItem(id);
-  }
-
   //increment cart item
   @Patch('increment/:id')
   @ApiOperation({ summary: 'Increment Cart Item' })
@@ -99,5 +84,22 @@ export class CartItemController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<CartItem> {
     return this.cartService.decremnetCartItem(id);
+  }
+
+  //delete cart item
+  @Delete('/:userId/:id')
+  @ApiParam({
+    name: 'userId',
+    type: 'number',
+    description: 'The ID of the user',
+  })
+  @ApiOperation({ summary: 'Delete cart Item' })
+  @ApiResponse({
+    status: 200,
+    description: 'Cart item delete successfully',
+  })
+  async deleteCartItem(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    console.log(req);
+    return await this.cartService.deleteCartItem(id);
   }
 }
