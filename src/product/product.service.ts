@@ -69,6 +69,14 @@ export class ProductService {
 
   //delete product
   async delete(id: number) {
+    const product = await this.prisma.product.findUnique({
+      where: { id },
+    });
+
+    if (!product) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+
     const cartItems = await this.prisma.cartItem.findMany({
       where: {
         productId: id,
