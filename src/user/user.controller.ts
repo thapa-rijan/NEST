@@ -10,6 +10,9 @@ import {
   Delete,
   Request,
   NotFoundException,
+  UseInterceptors,
+  BadRequestException,
+  UploadedFile,
 } from '@nestjs/common';
 import { ParseIntPipe } from '@nestjs/common/pipes';
 
@@ -21,18 +24,24 @@ import {
   ApiBody,
   ApiBearerAuth,
   ApiQuery,
+  ApiConsumes,
 } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
 import { AdminGuard } from 'src/auth/role.guard';
 import { CreateUserDto } from './dto/creaate-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 
 @ApiTags('users')
 @ApiBearerAuth('Authorization')
 @Controller('api')
 export class UserController {
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private cloudinaryService: CloudinaryService,
+  ) {}
 
   //grt all user
   @Get('user')
@@ -75,12 +84,31 @@ export class UserController {
 
   //create user
   @Post('user')
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+      fileFilter: (req, file, callback) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return callback(new BadRequestException('Invalid file type'), false);
+        }
+        callback(null, true);
+      },
+    }),
+  )
   @ApiOperation({ summary: 'Create a new user' })
+  @ApiConsumes('multipart/form-data')
   @ApiBody({ type: CreateUserDto })
   @ApiResponse({ status: 201, description: 'User created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  async create(@Body() createUserDto: CreateUserDto) {
-    return this.userService.create(createUserDto);
+  async create(
+    @Body() createUserDto: CreateUserDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('File not uploaded');
+    }
+    const fileUrl = await this.cloudinaryService.uploadFile(file);
+    return this.userService.create(createUserDto, fileUrl);
   }
 
   //update user

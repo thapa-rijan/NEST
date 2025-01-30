@@ -15,7 +15,7 @@ export class UserService {
   constructor(private prisma: PrismaService) {}
 
   // Create user
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateUserDto, filePath: string) {
     const existingUser = await this.prisma.user.findUnique({
       where: { email: createUserDto.email },
     });
@@ -30,7 +30,15 @@ export class UserService {
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
     return this.prisma.user.create({
-      data: { ...createUserDto, password: hashedPassword },
+      data: {
+        ...createUserDto,
+        password: hashedPassword,
+        image: filePath,
+
+        isAdmin: Boolean(createUserDto.isAdmin),
+        isSuperAdmin: Boolean(createUserDto?.isSuperAdmin),
+        user: Boolean(createUserDto?.user),
+      },
     });
   }
 

@@ -1,6 +1,5 @@
-// create-user.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, MinLength, IsOptional } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -27,24 +26,33 @@ export class CreateUserDto {
   })
   @IsNotEmpty()
   phoneNumber: string;
-  @ApiProperty({
-    example: 'false',
-  })
-  @IsNotEmpty()
-  isSuperAdmin: boolean;
 
   @ApiProperty({
-    example: 'false',
+    example: false,
   })
-  @IsNotEmpty()
-  isAdmin: boolean;
-
-  @IsNotEmpty()
-  isLeader: boolean;
+  @IsOptional()
+  isSuperAdmin?: boolean;
 
   @ApiProperty({
-    example: 'false',
+    example: false,
   })
-  @IsNotEmpty()
-  user: boolean;
+  @IsOptional()
+  isAdmin?: boolean;
+
+  @IsOptional()
+  isLeader?: boolean;
+
+  @ApiProperty({
+    example: false,
+  })
+  @IsOptional()
+  user?: boolean;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    description: 'The image file of the product (upload from device)',
+  })
+  @IsOptional()
+  image: string;
 }
