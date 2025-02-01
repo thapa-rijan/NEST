@@ -90,9 +90,11 @@ export class UserService {
         id: true,
         name: true,
         email: true,
+        phoneNumber: true,
         isAdmin: true,
         isSuperAdmin: true,
         user: true,
+        image: true,
       },
     });
     if (!user) {
