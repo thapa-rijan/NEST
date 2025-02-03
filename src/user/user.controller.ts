@@ -74,7 +74,6 @@ export class UserController {
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get current user' })
   async getCurrentUser(@Request() req: any) {
-    console.log('Request User:', req.user); // Log the entire user object
     const userId = req.user?.userId;
     if (!userId) {
       throw new NotFoundException('User ID not found');
