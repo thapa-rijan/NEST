@@ -7,7 +7,11 @@ import { UpdateProductDto } from './dto/update-product.dto';
 export class ProductService {
   constructor(private prisma: PrismaService) {}
 
-  async create(createProductDto: CreateProductDto, filePath: string) {
+  async create(
+    createProductDto: CreateProductDto,
+    filePath: string,
+    userId: number,
+  ) {
     return this.prisma.product.create({
       data: {
         name: createProductDto.name,
@@ -15,6 +19,7 @@ export class ProductService {
         description: createProductDto.description,
         quantity: Number(createProductDto.quantity),
         image: filePath,
+        userId,
       },
     });
   }
@@ -31,6 +36,14 @@ export class ProductService {
       where: searchOptions,
       orderBy: {
         id: 'asc',
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        price: true,
+        quantity: true,
+        image: true,
       },
     });
   }
@@ -96,6 +109,17 @@ export class ProductService {
     return this.prisma.product.delete({
       where: {
         id,
+      },
+    });
+  }
+
+  // New method to find products by userId
+  async findByUserId(userId: number) {
+    console.log({ userId });
+    return this.prisma.product.findMany({
+      where: { userId },
+      orderBy: {
+        id: 'asc',
       },
     });
   }
