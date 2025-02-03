@@ -11,6 +11,8 @@ import {
   Delete,
   Patch,
   Query,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ProductService } from './product.service';
@@ -22,10 +24,12 @@ import {
   ApiParam,
   ApiConsumes,
   ApiQuery,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { UpdateProductDto } from './dto/update-product.dto';
-
+import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
+@ApiBearerAuth('Authorization')
 @Controller('product')
 export class ProductController {
   constructor(
@@ -34,6 +38,7 @@ export class ProductController {
   ) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @UseInterceptors(
     FileInterceptor('image', {
       limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
@@ -52,16 +57,17 @@ export class ProductController {
   async create(
     @Body() createProductDto: CreateProductDto,
     @UploadedFile() file: Express.Multer.File,
+    @Request() req: any,
   ) {
     if (!file) {
       throw new BadRequestException('File not uploaded');
     }
-
+    const userId = req.user?.userId;
     // Upload to Cloudinary and get the image URL
     const fileUrl = await this.cloudinaryService.uploadFile(file);
 
     // Save product to the database
-    return this.productService.create(createProductDto, fileUrl);
+    return this.productService.create(createProductDto, fileUrl, userId);
   }
 
   @Get()
@@ -116,5 +122,16 @@ export class ProductController {
   @ApiResponse({ status: 200, description: 'Product deleted successfully!' })
   async delete(@Param('id', ParseIntPipe) id: number) {
     return await this.productService.delete(id);
+  }
+  @Get('user/products')
+  @ApiOperation({ summary: 'Get products by user ID' })
+  @ApiResponse({ status: 200, description: 'List of products for the user' })
+  @UseGuards(JwtAuthGuard) // Ensure the user is authenticated
+  async findByUserId(@Request() req: any) {
+    const userId = req.user.userId; // Ensure this is a number
+    if (typeof userId !== 'number') {
+      throw new BadRequestException('User ID must be a number');
+    }
+    return { data: await this.productService.findByUserId(userId) };
   }
 }
