@@ -26,7 +26,8 @@ model User {
   isAdmin       Boolean?    @default(false)
   isSuperAdmin  Boolean?    @default(false)
   user          Boolean?    @default(false)
-  cartItems     CartItem[]  @relation("UserCartItems") // Added relation here
+  cartItems     CartItem[]  @relation("UserCartItems")
+ product        Product[]    @relation("productDetails")
 }
 
 model Product {
@@ -39,6 +40,8 @@ model Product {
   updatedAt   DateTime  @updatedAt
   image       String?
   cartItems   CartItem? @relation()
+  user        User   @relation("productDetails" , fields: [userId], references: [id], onDelete: Cascade)
+  userId     Int
 }
 
 model CartItem {
