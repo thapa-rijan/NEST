@@ -41,5 +41,9 @@ export class CreateProductDto {
     format: 'binary', // Indicate that this is a file upload
     description: 'The image file of the product (upload from device)',
   })
-  image: string; // This will be handled by multer, no validation needed
+  image: string;
+  
+  @IsNotEmpty()
+  @IsString()
+  userId: number;
 }
