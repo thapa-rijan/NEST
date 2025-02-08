@@ -8,6 +8,8 @@ import {
   Patch,
   Post,
   Req,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
 import { CartItemService } from './cart-item.service';
 import { CartItem } from '@prisma/client';
@@ -17,28 +19,26 @@ import {
   ApiResponse,
   ApiTags,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { CreateCartItemDto } from './dto/add-item.dto';
+import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
 
 @ApiTags('Cart Items')
 @Controller('cart-item')
 export class CartItemController {
   constructor(private readonly cartService: CartItemService) {}
-
-  @Get('/:userId')
+  @ApiBearerAuth('Authorization')
+  @Get('user')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get all cart items for a user' })
-  @ApiParam({
-    name: 'userId',
-    type: 'number',
-    description: 'The ID of the user',
-  })
   @ApiResponse({
     status: 200,
     description: 'The list of cart items',
   })
-  async getCartItems(
-    @Param('userId', ParseIntPipe) userId: number,
-  ): Promise<{ cartItems: CartItem[] }> {
+  async getCartItems(@Request() req: any): Promise<{ cartItems: CartItem[] }> {
+    console.log({ req });
+    const userId = req?.user?.userId;
     const cartItems = await this.cartService.getCartItems(userId);
     return { cartItems };
   }
@@ -68,6 +68,7 @@ export class CartItemController {
 
   //increment cart item
   @Patch('increment/:id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Increment Cart Item' })
   @ApiParam({ name: 'id', description: 'ID of the cart item to increment' })
   async incrementCartItem(
@@ -78,6 +79,7 @@ export class CartItemController {
 
   //decremnet cart item
   @Patch('decrement/:id')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Decremnet Cart Item' })
   @ApiParam({ name: 'id', description: 'ID of the cart item to decrement' })
   async decrementCartItem(
