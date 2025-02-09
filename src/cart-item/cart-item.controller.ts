@@ -37,13 +37,13 @@ export class CartItemController {
     description: 'The list of cart items',
   })
   async getCartItems(@Request() req: any): Promise<{ cartItems: CartItem[] }> {
-    console.log({ req });
     const userId = req?.user?.userId;
     const cartItems = await this.cartService.getCartItems(userId);
     return { cartItems };
   }
 
   //add to cart
+
   @Post('/:userId/add')
   @ApiOperation({ summary: 'Add a product to the cart' })
   @ApiParam({
@@ -67,6 +67,7 @@ export class CartItemController {
   }
 
   //increment cart item
+  @ApiBearerAuth('Authorization')
   @Patch('increment/:id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Increment Cart Item' })
@@ -78,6 +79,7 @@ export class CartItemController {
   }
 
   //decremnet cart item
+  @ApiBearerAuth('Authorization')
   @Patch('decrement/:id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Decremnet Cart Item' })
