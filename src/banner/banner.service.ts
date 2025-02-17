@@ -6,20 +6,20 @@ import { CreateBannerDto } from './dto/create-banner.dto';
 export class BannerService {
   constructor(private prisma: PrismaService) {}
 
-  async getBanner() {
-    return this.prisma.banner.findMany({
-      select: {
-        id: true,
-        image: true,
-      },
-    });
-  }
-
   // Add banner
   async addBanner(createBannerDto: CreateBannerDto, filePath: string) {
     return this.prisma.banner.create({
       data: {
         image: filePath,
+      },
+    });
+  }
+
+  async getBanner() {
+    return this.prisma.banner.findMany({
+      select: {
+        id: true,
+        image: true,
       },
     });
   }
