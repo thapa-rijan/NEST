@@ -43,14 +43,9 @@ export class CartItemController {
   }
 
   //add to cart
-
-  @Post('/:userId/add')
+  @ApiBearerAuth('Authorization')
+  @Post('/add')
   @ApiOperation({ summary: 'Add a product to the cart' })
-  @ApiParam({
-    name: 'userId',
-    type: 'number',
-    description: 'The ID of the user',
-  })
   @ApiBody({
     description: 'Product and quantity to add to the cart',
     type: CreateCartItemDto,
@@ -60,9 +55,11 @@ export class CartItemController {
     description: 'The product has been added to the cart successfully',
   })
   async addToCart(
-    @Param('userId', ParseIntPipe) userId: number,
     @Body() createCartItemDto: CreateCartItemDto,
+    @Request() req: any,
   ): Promise<CartItem> {
+    const userId = req?.user?.userId;
+    console.log(userId);
     return this.cartService.addToCart(userId, createCartItemDto.productId);
   }
 
