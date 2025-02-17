@@ -5,7 +5,13 @@ import { CreateBannerDto } from './dto/create-banner.dto';
 @Injectable()
 export class BannerService {
   constructor(private prisma: PrismaService) {}
-
+  async addBanner(createBannerDto: CreateBannerDto, filePath: string) {
+    return this.prisma.banner.create({
+      data: {
+        image: filePath,
+      },
+    });
+  }
   // Add banner
 
   async getBanner() {
@@ -13,13 +19,6 @@ export class BannerService {
       select: {
         id: true,
         image: true,
-      },
-    });
-  }
-  async addBanner(createBannerDto: CreateBannerDto, filePath: string) {
-    return this.prisma.banner.create({
-      data: {
-        image: filePath,
       },
     });
   }
