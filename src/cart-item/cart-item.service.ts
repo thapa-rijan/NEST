@@ -92,7 +92,7 @@ export class CartItemService {
         id,
       },
     });
-    console.log(cartItem);
+
     if (!cartItem) {
       throw new NotFoundException(`Cart item with Id ${id} is not found`);
     }
