@@ -115,7 +115,6 @@ export class ProductService {
 
   // New method to find products by userId
   async findByUserId(userId: number) {
-    console.log({ userId });
     return this.prisma.product.findMany({
       where: { userId },
       orderBy: {
