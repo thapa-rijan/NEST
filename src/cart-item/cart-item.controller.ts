@@ -45,6 +45,7 @@ export class CartItemController {
   //add to cart
   @ApiBearerAuth('Authorization')
   @Post('/add')
+  @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Add a product to the cart' })
   @ApiBody({
     description: 'Product and quantity to add to the cart',
