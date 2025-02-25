@@ -1,67 +1,64 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsEmail, IsBoolean } from 'class-validator';
+import { IsEmail, MinLength, IsOptional, ValidateIf } from 'class-validator';
 
 export class UpdateUserDto {
-  @ApiProperty({
-    example: 'Jhon Doe',
-    description: "The user's name",
-    required: false,
-  })
   @IsOptional()
-  @IsString()
-  name?: string;
-
   @ApiProperty({
     example: 'example@gmail.com',
-    description: 'The user email address',
-    required: false,
   })
-  @IsOptional()
   @IsEmail()
+  @ValidateIf((o) => o.email !== undefined) // Validate email only if provided
   email?: string;
 
+  @IsOptional()
   @ApiProperty({
     example: 'password',
-    description: 'The user password',
-    required: false,
   })
-  @IsOptional()
-  @IsString()
+  @MinLength(6)
+  @ValidateIf((o) => o.password !== undefined) // Validate password only if provided
   password?: string;
 
-  @ApiProperty({
-    example: true,
-    description: 'Indicates if the user has admin rights',
-    required: false,
-  })
   @IsOptional()
-  @IsBoolean()
-  is_Admin?: boolean;
-
   @ApiProperty({
-    example: true,
-    description: 'Indicates if the user is a leader',
-    required: false,
+    example: 'Nepal',
   })
-  @IsOptional()
-  @IsBoolean()
-  is_Leader?: boolean;
+  name?: string;
 
+  @IsOptional()
+  @ApiProperty({
+    example: '9838383838',
+  })
+  phoneNumber?: string;
+
+  @IsOptional()
   @ApiProperty({
     example: false,
-    description: 'Indicates if the user is a co-leader',
-    required: false,
   })
-  @IsOptional()
-  @IsBoolean()
-  is_CoLeader?: boolean;
+  isSuperAdmin?: boolean;
 
-  @ApiProperty({
-    example: 'Ward 5',
-    description: "The user's ward location",
-    required: false,
-  })
   @IsOptional()
-  @IsString()
-  ward: number; // Marked as optional and string
+  @ApiProperty({
+    example: false,
+  })
+  isAdmin?: boolean;
+
+  @IsOptional()
+  @ApiProperty({
+    example: false,
+  })
+  isLeader?: boolean;
+
+  @IsOptional()
+  @ApiProperty({
+    example: false,
+  })
+  user?: boolean;
+
+  @IsOptional()
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    description: 'The image file of the product (upload from device)',
+  })
+  image?: string; // If this is a file, consider using a file upload handling system like @nestjs/platform-express
 }
