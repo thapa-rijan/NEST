@@ -43,7 +43,6 @@ export class UserController {
     private cloudinaryService: CloudinaryService,
   ) {}
 
-  //grt all user
   @Get('user')
   @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiOperation({ summary: 'Get all users' })
@@ -58,7 +57,6 @@ export class UserController {
     return this.userService.findAll(name);
   }
 
-  //get user by id
   @Get('user/:id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get a user by ID' })
@@ -69,7 +67,6 @@ export class UserController {
     return this.userService.findOne(id);
   }
 
-  //get current user
   @Get('currentUser')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get current user' })
@@ -81,7 +78,6 @@ export class UserController {
     return this.userService.getCurrentUser(userId);
   }
 
-  //create user
   @Post('user')
   @UseInterceptors(
     FileInterceptor('image', {
@@ -109,15 +105,38 @@ export class UserController {
     const fileUrl = await this.cloudinaryService.uploadFile(file);
     return this.userService.create(createUserDto, fileUrl);
   }
-
-  //update user
-  @Patch('user:id')
+  @Patch('user/:id')
   @UseGuards(JwtAuthGuard, AdminGuard)
-  async update(@Param('id') id: number, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(id, updateUserDto);
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: { fileSize: 10 * 1024 * 1024 },
+      fileFilter: (req, file, callback) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return callback(new BadRequestException('Invalid file type'), false);
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  @ApiOperation({ summary: 'Update an existing user' })
+  @ApiConsumes('multipart/form-data')
+  @ApiParam({ name: 'id', type: Number, description: 'User ID' })
+  @ApiResponse({ status: 200, description: 'User updated successfully' })
+  @ApiResponse({ status: 400, description: 'Bad request' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateUserDto: UpdateUserDto,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    let fileUrl: string | undefined = undefined;
+    if (file) {
+      fileUrl = await this.cloudinaryService.uploadFile(file);
+    }
+
+    return this.userService.update(id, updateUserDto, fileUrl);
   }
 
-  //delete user
   @Delete('user:id')
   @UseGuards(JwtAuthGuard, AdminGuard)
   async delete(@Param('id', ParseIntPipe) id: number) {
