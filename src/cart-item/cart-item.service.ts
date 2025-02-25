@@ -98,7 +98,7 @@ export class CartItemService {
     }
 
     const newQuantity = cartItem.quantity - 1;
-    console.log({ newQuantity });
+  
     if (newQuantity <= 0) {
       await this.deleteCartItem(id);
       return cartItem;
