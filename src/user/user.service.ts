@@ -29,17 +29,35 @@ export class UserService {
 
     const hashedPassword = await bcrypt.hash(createUserDto.password, 10);
 
+    // Ensure the values are booleans (convert from string if necessary)
+    const isSuperAdmin = this.convertToBoolean(createUserDto.isSuperAdmin);
+    const isAdmin = this.convertToBoolean(createUserDto.isAdmin);
+    const user = this.convertToBoolean(createUserDto.user);
+
     return this.prisma.user.create({
       data: {
         ...createUserDto,
         password: hashedPassword,
         image: filePath,
-
-        isAdmin: Boolean(createUserDto.isAdmin),
-        isSuperAdmin: Boolean(createUserDto?.isSuperAdmin),
-        user: Boolean(createUserDto?.user),
+        isAdmin,
+        isSuperAdmin,
+        user,
       },
     });
+  }
+
+  // Utility function to convert string 'true'/'false' to boolean
+  private convertToBoolean(value: any): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+    if (value === 'true') {
+      return true;
+    }
+    if (value === 'false') {
+      return false;
+    }
+    return false; // default to false if not a valid string
   }
 
   // Find all users
@@ -51,7 +69,6 @@ export class UserService {
         mode: 'insensitive',
       };
     }
-    // Exclude password field from returned data
     return this.prisma.user.findMany({
       where: searchOptions,
       select: {
@@ -82,7 +99,7 @@ export class UserService {
     return user;
   }
 
-  //get current user
+  // Get current user
   async getCurrentUser(userId: number) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -100,15 +117,11 @@ export class UserService {
     if (!user) {
       throw new NotFoundException(`User with id ${userId} not found`);
     }
-    return {
-      data: {
-        user,
-      },
-    };
+    return { data: { user } };
   }
 
   // Update user (PATCH request)
-  async update(id: number, updateUserDto: UpdateUserDto) {
+  async update(id: number, updateUserDto: UpdateUserDto, fileUrl?: string) {
     const userId = Number(id);
 
     if (isNaN(userId)) {
@@ -123,7 +136,6 @@ export class UserService {
       throw new NotFoundException(`User with id ${id} not found`);
     }
 
-    // Check if the email being updated already exists
     if (updateUserDto.email) {
       const existingUserWithEmail = await this.prisma.user.findUnique({
         where: { email: updateUserDto.email },
@@ -139,13 +151,17 @@ export class UserService {
       updateUserDto.password = await bcrypt.hash(updateUserDto.password, 10);
     }
 
+    if (fileUrl) {
+      updateUserDto.image = fileUrl;
+    }
+
     return this.prisma.user.update({
       where: { id: userId },
       data: updateUserDto,
     });
   }
-  // Delete user
 
+  // Delete user
   async delete(id: number) {
     const user = await this.prisma.user.findUnique({
       where: { id },
