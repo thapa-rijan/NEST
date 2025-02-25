@@ -60,7 +60,7 @@ export class CartItemController {
     @Request() req: any,
   ): Promise<CartItem> {
     const userId = req?.user?.userId;
-    console.log(userId);
+
     return this.cartService.addToCart(userId, createCartItemDto.productId);
   }
 
