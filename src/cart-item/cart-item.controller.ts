@@ -76,18 +76,6 @@ export class CartItemController {
     return this.cartService.incrementCartItem(id);
   }
 
-  //decremnet cart item
-  @ApiBearerAuth('Authorization')
-  @Patch('decrement/:id')
-  @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Decremnet Cart Item' })
-  @ApiParam({ name: 'id', description: 'ID of the cart item to decrement' })
-  async decrementCartItem(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<CartItem> {
-    return this.cartService.decremnetCartItem(id);
-  }
-
   //delete cart item
   @Delete('/:userId/:id')
   @ApiParam({
@@ -103,5 +91,17 @@ export class CartItemController {
   async deleteCartItem(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
     console.log(req);
     return await this.cartService.deleteCartItem(id);
+  }
+
+  //decremnet cart item
+  @ApiBearerAuth('Authorization')
+  @Patch('decrement/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Decremnet Cart Item' })
+  @ApiParam({ name: 'id', description: 'ID of the cart item to decrement' })
+  async decrementCartItem(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<CartItem> {
+    return this.cartService.decremnetCartItem(id);
   }
 }
