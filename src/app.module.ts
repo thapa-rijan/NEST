@@ -12,6 +12,7 @@ import { CartItemModule } from './cart-item/cart-item.module';
 import { BannerService } from './banner/banner.service';
 import { BannerController } from './banner/banner.controller';
 import { BannerModule } from './banner/banner.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
@@ -20,7 +21,11 @@ import { BannerModule } from './banner/banner.module';
     AuthModule, // Authentication-related module
     PrismaModule, // Database access module (Prisma)
     ProductModule, // Module for handling products
-    CloudinaryModule, CartItemModule, BannerModule, // Cloudinary module for image uploads
+    CloudinaryModule,
+    CartItemModule,
+    BannerModule,
+    MailModule,
+    // Cloudinary module for image uploads
   ],
   controllers: [CartItemController, BannerController], // No need to define controllers here since they're already in their respective modules
   providers: [CartItemService, BannerService], // No need to define services here either (they’re handled by their respective modules)
