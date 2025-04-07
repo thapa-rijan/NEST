@@ -80,6 +80,15 @@ export class ProductService {
     });
   }
 
+  // New method to find products by userId
+  async findByUserId(userId: number) {
+    return this.prisma.product.findMany({
+      where: { userId },
+      orderBy: {
+        id: 'asc',
+      },
+    });
+  }
   //delete product
   async delete(id: number) {
     const product = await this.prisma.product.findUnique({
@@ -109,16 +118,6 @@ export class ProductService {
     return this.prisma.product.delete({
       where: {
         id,
-      },
-    });
-  }
-
-  // New method to find products by userId
-  async findByUserId(userId: number) {
-    return this.prisma.product.findMany({
-      where: { userId },
-      orderBy: {
-        id: 'asc',
       },
     });
   }
