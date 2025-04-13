@@ -1,0 +1,12 @@
+import { Module } from '@nestjs/common';
+import { AssignmentsService } from './assignments.service';
+import { AssignmentsController } from './assignments.controller';
+import { CloudinaryModule } from 'src/cloudinary/cloudinary.module';
+import { PrismaModule } from 'prisma/prisma.module';
+
+@Module({
+  imports: [CloudinaryModule, PrismaModule],
+  providers: [AssignmentsService],
+  controllers: [AssignmentsController],
+})
+export class AssignmentsModule {}

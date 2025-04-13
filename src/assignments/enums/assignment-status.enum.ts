@@ -1,0 +1,9 @@
+export enum AssignmentStatus {
+  BORROWED = 'BORROWED',
+  RETURNED = 'RETURNED',
+  OVERDUE = 'OVERDUE',
+  LOST = 'LOST',
+  DAMAGED = 'DAMAGED',
+  RENEWED = 'RENEWED',
+  RESERVED = 'RESERVED',
+}

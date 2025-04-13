@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config'; // Import ConfigModule
+import { ConfigModule } from '@nestjs/config';
 
 import { UserModule } from './user/user.module';
 import { PrismaModule } from 'prisma/prisma.module';
@@ -13,21 +13,24 @@ import { BannerService } from './banner/banner.service';
 import { BannerController } from './banner/banner.controller';
 import { BannerModule } from './banner/banner.module';
 import { MailModule } from './mail/mail.module';
+import { BooksModule } from './books/books.module';
+import { AssignmentsModule } from './assignments/assignments.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }), // Load .env variables globally
-    UserModule, // Your user management module
-    AuthModule, // Authentication-related module
-    PrismaModule, // Database access module (Prisma)
-    ProductModule, // Module for handling products
+    ConfigModule.forRoot({ isGlobal: true }),
+    UserModule,
+    AuthModule,
+    PrismaModule,
+    ProductModule,
     CloudinaryModule,
     CartItemModule,
     BannerModule,
     MailModule,
-    // Cloudinary module for image uploads
+    BooksModule,
+    AssignmentsModule,
   ],
-  controllers: [CartItemController, BannerController], // No need to define controllers here since they're already in their respective modules
-  providers: [CartItemService, BannerService], // No need to define services here either (they’re handled by their respective modules)
+  controllers: [CartItemController, BannerController],
+  providers: [CartItemService, BannerService],
 })
 export class AppModule {}

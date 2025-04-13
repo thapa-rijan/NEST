@@ -28,6 +28,7 @@ model User {
   user          Boolean?    @default(false)
   cartItems     CartItem[]  @relation("UserCartItems")
  product        Product[]    @relation("productDetails")
+  assignments   BookAssignment[]
 }
 
 model Product {
@@ -59,4 +60,32 @@ model CartItem {
 model Banner {
   id        Int       @id @default(autoincrement())
   image       String
+}
+
+
+
+model BookAssignment {
+  id          Int         @id @default(autoincrement())
+  bookId      Int
+  libraryUserId Int
+  assignedAt  DateTime    @default(now())
+  dueDate     DateTime
+  returnedAt  DateTime?
+  status      String      @default("BORROWED") 
+  book        Book        @relation(fields: [bookId], references: [id])
+  libraryUser User @relation(fields: [libraryUserId], references: [id])
+}
+
+model Book {
+  id          Int             @id @default(autoincrement())
+  title       String
+  author      String
+  publisher   String
+  isbn        String?
+  description String?
+  publishedAt DateTime?
+  imageUrl    String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  assignments BookAssignment[]
 }
