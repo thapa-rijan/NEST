@@ -33,6 +33,7 @@ import { CreateUserDto } from './dto/creaate-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
+import { UserResponseDto } from './dto/user-response.dto';
 
 @ApiTags('users')
 @ApiBearerAuth('Authorization')
@@ -52,9 +53,14 @@ export class UserController {
     type: String,
     description: 'Filter users by name (case insensitive)',
   })
-  @ApiResponse({ status: 200, description: 'List of users' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of users',
+    type: [UserResponseDto],
+  })
   async findAll(@Query('name') name: string) {
-    return this.userService.findAll(name);
+    const users = await this.userService.findAll(name);
+    return users;
   }
 
   @Get('user/:id')

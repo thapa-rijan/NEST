@@ -8,9 +8,12 @@ import { UpdateBookDto } from './dto/update-book.dto';
 export class BooksService {
   constructor(private prisma: PrismaService) {}
 
-  async create(createBookDto: CreateBookDto) {
+  async create(createBookDto: CreateBookDto, filePath: string) {
     return this.prisma.book.create({
-      data: createBookDto,
+      data: {
+        ...createBookDto,
+        imageUrl: filePath,
+      },
     });
   }
 
