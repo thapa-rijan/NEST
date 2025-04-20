@@ -15,6 +15,9 @@ import { BannerModule } from './banner/banner.module';
 import { MailModule } from './mail/mail.module';
 import { BooksModule } from './books/books.module';
 import { AssignmentsModule } from './assignments/assignments.module';
+import { OrderController } from './order/order.controller';
+import { OrderService } from './order/order.service';
+import { OrderModule } from './order/order.module';
 
 @Module({
   imports: [
@@ -29,8 +32,9 @@ import { AssignmentsModule } from './assignments/assignments.module';
     MailModule,
     BooksModule,
     AssignmentsModule,
+    OrderModule,
   ],
-  controllers: [CartItemController, BannerController],
-  providers: [CartItemService, BannerService],
+  controllers: [CartItemController, BannerController, OrderController],
+  providers: [CartItemService, BannerService, OrderService],
 })
 export class AppModule {}
