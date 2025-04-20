@@ -10,6 +10,7 @@ import {
   Req,
   Request,
   UseGuards,
+  HttpStatus,
 } from '@nestjs/common';
 import { CartItemService } from './cart-item.service';
 import { CartItem } from '@prisma/client';
@@ -28,6 +29,7 @@ import { JwtAuthGuard } from 'src/auth/juth-auth.guard';
 @Controller('cart-item')
 export class CartItemController {
   constructor(private readonly cartService: CartItemService) {}
+
   @ApiBearerAuth('Authorization')
   @Get('user')
   @UseGuards(JwtAuthGuard)
@@ -36,13 +38,15 @@ export class CartItemController {
     status: 200,
     description: 'The list of cart items',
   })
-  async getCartItems(@Request() req: any): Promise<{ cartItems: CartItem[] }> {
+  async getCartItems(@Request() req: any) {
     const userId = req?.user?.userId;
     const cartItems = await this.cartService.getCartItems(userId);
-    return { cartItems };
+    return {
+      status: HttpStatus.OK,
+      cartItems,
+    };
   }
 
-  //add to cart
   @ApiBearerAuth('Authorization')
   @Post('/add')
   @UseGuards(JwtAuthGuard)
@@ -58,50 +62,63 @@ export class CartItemController {
   async addToCart(
     @Body() createCartItemDto: CreateCartItemDto,
     @Request() req: any,
-  ): Promise<CartItem> {
+  ) {
     const userId = req?.user?.userId;
-
-    return this.cartService.addToCart(userId, createCartItemDto.productId);
+    const addedItem = await this.cartService.addToCart(
+      userId,
+      createCartItemDto.productId,
+    );
+    return {
+      status: HttpStatus.CREATED,
+      message: 'Product added to cart successfully',
+      data: addedItem,
+    };
   }
 
-  //decremnet cart item
   @ApiBearerAuth('Authorization')
   @Patch('decrement/:id')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Decremnet Cart Item' })
+  @ApiOperation({ summary: 'Decrement Cart Item' })
   @ApiParam({ name: 'id', description: 'ID of the cart item to decrement' })
-  async decrementCartItem(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<CartItem> {
-    return this.cartService.decremnetCartItem(id);
+  async decrementCartItem(@Param('id', ParseIntPipe) id: number) {
+    const updatedItem = await this.cartService.decremnetCartItem(id);
+    return {
+      status: HttpStatus.OK,
+      message: 'Cart item decremented',
+      data: updatedItem,
+    };
   }
 
-  //increment cart item
   @ApiBearerAuth('Authorization')
   @Patch('increment/:id')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Increment Cart Item' })
   @ApiParam({ name: 'id', description: 'ID of the cart item to increment' })
-  async incrementCartItem(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<CartItem> {
-    return this.cartService.incrementCartItem(id);
+  async incrementCartItem(@Param('id', ParseIntPipe) id: number) {
+    const updatedItem = await this.cartService.incrementCartItem(id);
+    return {
+      status: HttpStatus.OK,
+      message: 'Cart item incremented',
+      data: updatedItem,
+    };
   }
 
-  //delete cart item
-  @Delete('/:userId/:id')
+  @Delete('/:id')
   @ApiParam({
-    name: 'userId',
+    name: 'id',
     type: 'number',
-    description: 'The ID of the user',
+    description: 'The ID of the cart item',
   })
   @ApiOperation({ summary: 'Delete cart Item' })
   @ApiResponse({
     status: 200,
-    description: 'Cart item delete successfully',
+    description: 'Cart item deleted successfully',
   })
   async deleteCartItem(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
-    console.log(req);
-    return await this.cartService.deleteCartItem(id);
+    await this.cartService.deleteCartItem(id);
+    return {
+      status: HttpStatus.OK,
+      message: 'Cart item deleted successfully',
+    };
   }
 }
