@@ -64,19 +64,33 @@ export class ProductService {
     updateProductDto: UpdateProductDto,
     filePath: string,
   ) {
-    const { name, price, description, quantity } = updateProductDto;
     const existingProduct = await this.prisma.product.findUnique({
       where: { id },
     });
+
+    if (!existingProduct) {
+      throw new NotFoundException(`Product with ID ${id} not found`);
+    }
+
+    const updateData: any = {
+      ...(updateProductDto.name !== undefined && {
+        name: updateProductDto.name,
+      }),
+      ...(updateProductDto.price !== undefined && {
+        price: Number(updateProductDto.price),
+      }),
+      ...(updateProductDto.description !== undefined && {
+        description: updateProductDto.description,
+      }),
+      ...(updateProductDto.quantity !== undefined && {
+        quantity: Number(updateProductDto.quantity),
+      }),
+      ...(filePath && { image: filePath }),
+    };
+
     return this.prisma.product.update({
       where: { id },
-      data: {
-        name: name || existingProduct?.name,
-        price: price ? Number(price) : existingProduct?.price,
-        description: description || existingProduct?.description,
-        quantity: quantity ? Number(quantity) : existingProduct?.quantity,
-        image: filePath || existingProduct?.image,
-      },
+      data: updateData,
     });
   }
 

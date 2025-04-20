@@ -1,7 +1,6 @@
-// create-product.dto.ts
-
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class UpdateProductDto {
   @ApiProperty({
@@ -17,6 +16,7 @@ export class UpdateProductDto {
     description: 'The price of the product',
   })
   @IsNotEmpty()
+  @Type(() => Number) // helps with transformation
   @IsNumber()
   price: number;
 
@@ -33,13 +33,16 @@ export class UpdateProductDto {
     description: 'The quantity of the product',
   })
   @IsNotEmpty()
+  @Type(() => Number)
   @IsNumber()
   quantity: number;
 
   @ApiProperty({
     type: 'string',
-    format: 'binary', // Indicate that this is a file upload
+    format: 'binary',
     description: 'The image file of the product (upload from device)',
+    required: false,
   })
-  image: string; // This will be handled by multer, no validation needed
+  @IsOptional()
+  image?: any;
 }

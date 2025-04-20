@@ -93,7 +93,21 @@ export class ProductController {
 
   //update product
   @Patch(':id')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('image', {
+      limits: { fileSize: 10 * 1024 * 1024 },
+      fileFilter: (req, file, callback) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return callback(new BadRequestException('Invalid file type'), false);
+        }
+        callback(null, true);
+      },
+    }),
+  )
   @ApiParam({ name: 'id', type: 'number' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateProductDto })
   @ApiResponse({ status: 200, description: 'Product updated successfully!' })
   async updateProduct(
     @Param('id', ParseIntPipe) id: number,

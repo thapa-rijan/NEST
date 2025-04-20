@@ -49,7 +49,6 @@ export class CartItemService {
       },
     });
   }
-  //delte cart item
   async deleteCartItem(id: number) {
     const product = await this.prisma.cartItem.findUnique({
       where: {
@@ -98,7 +97,7 @@ export class CartItemService {
     }
 
     const newQuantity = cartItem.quantity - 1;
-  
+
     if (newQuantity <= 0) {
       await this.deleteCartItem(id);
       return cartItem;

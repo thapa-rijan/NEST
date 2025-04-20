@@ -88,6 +88,7 @@ export class UserService {
         isAdmin: true,
         isSuperAdmin: true,
         user: true,
+        image: true,
       },
     });
     if (!user) {

@@ -1,49 +1,61 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, MinLength, IsOptional } from 'class-validator';
+import { IsEmail, MinLength, IsOptional } from 'class-validator';
 
 export class UpdateUserDto {
   @ApiProperty({
     example: 'example@gmail.com',
+    required: false,
   })
+  @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
 
   @ApiProperty({
     example: 'password',
+    required: false,
   })
-  @IsNotEmpty()
+  @IsOptional()
   @MinLength(6)
-  password: string;
+  password?: string;
 
   @ApiProperty({
     example: 'Nepal',
+    required: false,
   })
-  @IsNotEmpty()
-  name: string;
+  @IsOptional()
+  name?: string;
 
   @ApiProperty({
     example: '9838383838',
+    required: false,
   })
-  @IsNotEmpty()
-  phoneNumber: string;
+  @IsOptional()
+  phoneNumber?: string;
 
   @ApiProperty({
     example: false,
+    required: false,
   })
   @IsOptional()
   isSuperAdmin?: boolean;
 
   @ApiProperty({
     example: false,
+    required: false,
   })
   @IsOptional()
   isAdmin?: boolean;
 
+  @ApiProperty({
+    example: false,
+    required: false,
+  })
   @IsOptional()
   isLeader?: boolean;
 
   @ApiProperty({
     example: false,
+    required: false,
   })
   @IsOptional()
   user?: boolean;
@@ -52,7 +64,8 @@ export class UpdateUserDto {
     type: 'string',
     format: 'binary',
     description: 'The image file of the product (upload from device)',
+    required: false,
   })
   @IsOptional()
-  image: string;
+  image?: string;
 }
