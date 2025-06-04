@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { CreateOrderDto } from './dto/create-order.dto';
 import { PrismaService } from 'prisma/prisma.service';
@@ -45,11 +45,31 @@ export class OrderService {
       },
     });
   }
+  async getOrderById(id: number) {
+    const order = await this.prisma.orderApproval.findUnique({
+      where: { id },
+      include: {
+        user: true,
+        approvedBy: true,
+      },
+    });
 
+    if (!order) {
+      throw new NotFoundException(`Order with ID ${id} not found`);
+    }
+
+    return order;
+  }
   async updateOrderStatus(id: number, status: string) {
     return this.prisma.orderApproval.update({
       where: { id },
       data: { status },
+    });
+  }
+
+  async deleteOrder(id: number) {
+    return this.prisma.orderApproval.delete({
+      where: { id },
     });
   }
 }
