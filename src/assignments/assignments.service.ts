@@ -64,7 +64,7 @@ export class AssignmentsService {
 
   async update(id: number, updateAssignmentDto: UpdateAssignmentDto) {
     const assignment = await this.findOne(id);
-    console.log(assignment);
+  
     return this.prisma.bookAssignment.update({
       where: { id },
       data: {
